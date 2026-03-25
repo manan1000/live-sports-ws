@@ -1,0 +1,49 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum matchStatusEnum {
+  SCHEDULED
+  LIVE
+  FINISHED
+}
+
+model Match {
+  id           String          @id @default(uuid())
+  sport        String
+  homeTeam     String
+  awayTeam     String
+  status       matchStatusEnum @default(SCHEDULED)
+  startTime    DateTime
+  endTime      DateTime
+  homeScore    Int
+  awayScore    Int
+  createdAt    DateTime        @default(now())
+  commentaries Commentary[]
+}
+
+model Commentary {
+  id        String   @id @default(uuid())
+  matchId   String
+  match     Match    @relation(fields: [matchId], references: [id])
+  minute    Int
+  sequence  Int
+  period    String
+  eventType String
+  actor     String
+  team      String
+  message   String
+  metadata  Json
+  tags      String[]
+  createdAt DateTime
+}
